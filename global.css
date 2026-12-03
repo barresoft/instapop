@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-brand-primary: #0D9488;
+    --color-brand-primary-dark: #0F766E;
+    --color-brand-primary-light: #14B8A6;
+    --color-brand-surface: #F0FDFA;
+    --color-brand-surface-dark: #134E4A;
+    --color-brand-border: #99F6E4;
+    --color-brand-border-dark: #115E59;
+
+    --color-ig-primary: #E1306C;
+    --color-ig-secondary: #F77737;
+    --color-ig-live: #FF0000;
+    --color-ig-verified: #0095F6;
+
+    --color-base-background: #FAFAFA;
+    --color-base-surface: #FFFFFF;
+    --color-base-text: #000000;
+    --color-base-text-secondary: #8E8E8E;
+    --color-base-border: #DBDBDB;
+    --color-base-divider: #EFEFEF;
+
+    --color-success: #166534;
+    --color-success-light: #86EFAC;
+    --color-danger: #B91C1C;
+    --color-danger-light: #FCA5A5;
+    --color-warning: #854D0E;
+    --color-warning-light: #FDE047;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
