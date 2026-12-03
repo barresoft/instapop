@@ -19,7 +19,7 @@
     },
     "production": {
       "android": {
-        "buildType": "release",
+        "buildType": "app-bundle",
         "releaseChannel": "production"
       }
     }
