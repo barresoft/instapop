@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { View, Text, StyleSheet, Easing, Switch, TouchableOpacity } from 'react-native';
-import Slider from '@react-native-community/slider';
+import { View, Text, StyleSheet, Easing, Switch, TouchableOpacity, Slider } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
