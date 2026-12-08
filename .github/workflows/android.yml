@@ -36,11 +36,51 @@ jobs:
           cache: 'gradle'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v1
-        with:
-          api-level: 34
-          ndk-version: r26d
-          emulator: false
+        run: |
+          # Use pre-installed Android SDK from GitHub Actions runner
+          # The ubuntu-latest runner comes with Android SDK pre-installed at $ANDROID_HOME
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+
+          # Verify what's already installed
+          echo "=== Checking Android SDK ==="
+          ls -la $ANDROID_HOME
+
+          # Check available platforms
+          echo "=== Available Platforms ==="
+          ls -la $ANDROID_HOME/platforms/ 2>/dev/null || echo "No platforms"
+
+          # Check build tools
+          echo "=== Build Tools ==="
+          ls -la $ANDROID_HOME/build-tools/ 2>/dev/null || echo "No build-tools"
+
+          # Check NDK
+          echo "=== NDK ==="
+          ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No ndk"
+
+          # Accept licenses
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || true
+
+          # Only install if missing - with verbose output for debugging
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
+            echo "Installing android-34 platform..."
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" 2>&1 || exit 1
+          fi
+          if [ ! -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
+            echo "Installing build-tools 34.0.0..."
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" 2>&1 || exit 1
+          fi
+          if [ ! -d "$ANDROID_HOME/ndk/26.1.10909125" ]; then
+            echo "Installing NDK 26.1.10909125..."
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.1.10909125" 2>&1 || exit 1
+          fi
+          if [ ! -d "$ANDROID_HOME/cmake/3.22.1" ]; then
+            echo "Installing CMake 3.22.1..."
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "cmake;3.22.1" 2>&1 || exit 1
+          fi
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
 
