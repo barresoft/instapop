@@ -1,22 +1,22 @@
-# StreamLab - Estado del Proyecto
+# instapop - Estado del Proyecto
 
-**Fecha:** 2026-12-02  
+**Fecha:** 2026-12-07  
 **Versión:** 1.0.0  
-**Package:** `com.streamlab.app`
+**Package:** `com.instapop.app`
 
 ---
 
 ## Resumen
 
-Clone completo de "Fake Live Stream Prank" para Android — 100% offline, simulación de vivo en Instagram con comentarios en español, regalos animados, y guardado de preajustes.
+Clone completo de "Fake Live Stream Prank" para Android — 100% offline, simulación de vivo en 6 plataformas (Instagram, TikTok, YouTube, Facebook, X, Rumble) con comentarios en español, regalos animados específicos por plataforma, y guardado de preajustes.
 
-**Estado:** ✅ Código completo y funcional  
+**Estado:** ✅ M0 + M1 + M2 completados - Código completo y funcional  
 **Blocker:** Build local en Windows falla por paths largos (>260 chars) en CMake/ninja con React Native Reanimated 4.x  
 **Solución:** EAS Build (cloud) — compila en Linux sin problemas
 
 ---
 
-## Funcionalidades Implementadas (M0 + M1 - Instagram Vertical Slice)
+## Funcionalidades Implementadas (M0 + M1 + M2)
 
 | Pantalla | Archivo | Estado |
 |----------|---------|--------|
@@ -27,6 +27,14 @@ Clone completo de "Fake Live Stream Prank" para Android — 100% offline, simula
 | **Settings** | `app/(tabs)/settings.tsx` | ✅ |
 | **History/Share** | `app/(tabs)/share.tsx` | ✅ |
 
+### Plataformas con UI Auténtica (M2 - Completado)
+- ✅ **Instagram** - Gradiente rosa/naranja, burbujas blancas redondas, contador pill, regalos ❤️🔥⭐👑💎
+- ✅ **TikTok** - Tema negro, badge cyan/pink, burbujas oscuras redondeadas, regalos 🌹🎵🦁
+- ✅ **YouTube** - Tema dark rojo, chip rojo, burbujas elevated con timestamp, regalos 💬🎉⭐
+- ✅ **Facebook** - Tema azul, burbujas light redondas, contador pill azul, regalos 👍❤️⭐
+- ✅ **X (Twitter)** - Tema negro, minimal text counter, burbujas dark redondas, regalos ❤️🚀💎
+- ✅ **Rumble** - Tema naranja/blanco, badge naranja, burbujas light redondeadas, regalos 💥⚡👑
+
 ---
 
 ## Características Principales
@@ -35,18 +43,19 @@ Clone completo de "Fake Live Stream Prank" para Android — 100% offline, simula
 - **Espectadores iniciales:** 0–10,000 (slider)
 - **Perfil de crecimiento:** Lento / Medio / Rápido / Viral
 - **Comentarios por minuto:** 5–200
-- **Regalos animados:** On/Off (❤️ 🔥 ⭐ 👑 💎)
+- **Regalos animados:** On/Off (específicos por plataforma)
 - **Comentarios IA:** On/Off con personalidad (Hype / Apoyo / Mixto)
 - **Sonido y Vibración:** Toggles independientes
 
 ### Simulación en Vivo (60fps via Reanimated)
 - Contador animado de espectadores con growth curves realistas
-- Feed de comentarios auto-scroll con burbujas estilo Instagram
-- Animaciones de regalos: burst / float / rain
+- Feed de comentarios auto-scroll con burbujas estilo nativo por plataforma
+- Animaciones de regalos: burst / float / rain / pop / highlight / flash / glow
 - Botones Pause/Resume/End
-- Haptics en regalos e hitos
+- Haptics en regalos e hitos (10, 25, 50, 100, 250, 500, 1K, 2.5K, 5K, 10K viewers)
+- Efectos de sonido en regalos e hitos
 
-### Comentarios en Español (Templates)
+### Comentarios en Español (Templates por personalidad)
 ```typescript
 // Hype
 "¡QUÉ LOCURA! 🔥🔥🔥", "¡VIRAL SEGURO! 😱", "¡LEGENDARIO! 👑"
@@ -60,7 +69,7 @@ Clone completo de "Fake Live Stream Prank" para Android — 100% offline, simula
 ### Base de Datos (SQLite + Drizzle ORM)
 | Tabla | Propósito |
 |-------|-----------|
-| `platforms` | Config Instagram (seed estático) |
+| `platforms` | Config 6 plataformas (seed estático con UI themes, gift types, comment styles) |
 | `stream_configs` | Configuraciones de usuario |
 | `presets` | Preajustes guardados con nombre |
 | `simulation_sessions` | Historial de sesiones |
@@ -96,7 +105,7 @@ streamlab/
 │   │   ├── share.tsx         # Session history
 │   │   └── settings.tsx      # App settings
 │   ├── config/[platform].tsx # Stream configuration
-│   ├── live/[platform].tsx   # Live simulation
+│   ├── live/[platform].tsx   # Live simulation (routes to platform screens)
 │   ├── _layout.tsx           # Root stack
 │   └── global.css            # NativeWind styles
 ├── src/
@@ -105,8 +114,15 @@ streamlab/
 │   │   └── index.ts          # DB + repositories
 │   ├── simulation/
 │   │   └── engine.ts         # Growth, comments, gifts
+│   ├── platforms/
+│   │   ├── ig/IGLiveScreen.tsx
+│   │   ├── tt/TTLiveScreen.tsx
+│   │   ├── yt/YTLiveScreen.tsx
+│   │   ├── fb/FBLiveScreen.tsx
+│   │   ├── x/XLiveScreen.tsx
+│   │   └── rumble/RumbleLiveScreen.tsx
 │   ├── components/
-│   │   └── SimulationComponents.tsx  # All UI components
+│   │   └── SimulationComponents.tsx  # Shared UI components
 │   └── stores/
 │       ├── configStore.ts
 │       ├── simStore.ts
@@ -124,13 +140,18 @@ streamlab/
 
 ## Build & Deploy
 
-### Opción A: EAS Build (RECOMENDADO ✅)
+### Opción A: EAS Build (RECOMENDADO ⚠️ Límite free tier alcanzado)
 ```bash
 cd C:/Users/usuario/replica/streamlab
 eas login                    # Cuenta gratis en expo.dev
 eas build --platform android --profile preview
 # Espera ~5-10 min → Descarga .apk desde link
 ```
+
+**Estado actual (2026-12-07):** Free tier agotado (límite mensual de builds Android). Opciones:
+- Esperar reset mensual (1 ene 2027)
+- Upgrade a plan Starter: `eas billing:subscribe starter --account barresoft`
+- Build local (ver abajo - bloqueado en Windows)
 
 ### Opción B: Build Local (BLOQUEADO ❌)
 ```bash
@@ -152,11 +173,11 @@ eas build --platform android --profile preview
 ```json
 {
   "expo": {
-    "name": "StreamLab",
-    "slug": "streamlab",
+    "name": "instapop",
+    "slug": "instapop",
     "version": "1.0.0",
     "android": {
-      "package": "com.streamlab.app",
+      "package": "com.instapop.app",
       "versionCode": 1,
       "permissions": [
         "WRITE_EXTERNAL_STORAGE",
@@ -182,14 +203,14 @@ eas build --platform android --profile preview
       "expo-font"
     ],
     "newArchEnabled": true,
-    "scheme": "streamlab"
+    "scheme": "instapop"
   }
 }
 ```
 
 ---
 
-## Dependencias Clave (package.json)
+## Dependencias Clave (package.json actual)
 
 ```json
 {
@@ -200,25 +221,50 @@ eas build --platform android --profile preview
     "expo-media-library": "^58.0.14",
     "expo-camera": "^58.0.14",
     "react-native-reanimated": "4.7.1",
-    "react-native-worklets": "0.13.0",
+    "react-native-worklets": "0.13.2",
     "drizzle-orm": "^0.45.4",
     "zustand": "^5.1.0",
     "@react-navigation/bottom-tabs": "^7.22.0",
-    "@shopify/react-native-skia": "^2.14.0",
     "nativewind": "^4.2.7"
   }
 }
 ```
 
+*Nota: @shopify/react-native-skia removido para compatibilidad EAS. Slider usa built-in RN Slider.*
+
 ---
 
-## Próximos Pasos (Post-APK)
+## Próximos Pasos (M3 + M4 + Deploy)
 
+### M3: Should-Have Features
+1. **IA comments (MediaPipe LLM)** - Optional Gemma 2B bundle for capable devices
+2. **Session replay** - Re-view past simulations with recorded comments/gifts
+3. **Landscape mode support** - Responsive live screen
+4. **Screenshot capture** - Save simulation frame to gallery
+
+### M4: Polish Features
+1. **i18n** - English translations (already Spanish-first)
+2. **a11y** - TalkBack labels, reduced motion support
+3. **Data export/import** - JSON backup of presets
+4. **Theme dark/light/system** - Persisted settings
+
+### Deploy
 1. **Test en dispositivo real** — Verificar rendimiento, animaciones, haptics
-2. **M2: Otras plataformas** — TikTok, YouTube, Facebook, X, Rumble
-3. **M3: Should-have** — IA comments (MediaPipe), session replay, landscape
-4. **M4: Polish** — i18n, a11y, export/import, theme dark/light
-5. **Deploy** — Play Store Internal → Closed → Open → Production
+2. **Play Store Internal → Closed → Open → Production**
+
+---
+
+## EAS Build Status (2026-12-07)
+
+**Free tier agotado** — Límite mensual de builds Android alcanzado.
+- Fingerprint hash: `bddc8d9fa1e28f65ba7c3fe4f02f55d0063e80f3`
+- Builds intentados: 20+ (preview + development profiles)
+- Dependencias probadas sin éxito: @shopify/react-native-skia, @react-native-community/slider, react-native-worklets versions, expo-dev-client
+
+**Para retomar build EAS:**
+1. Esperar reset mensual (1 ene 2027) — O
+2. Upgrade plan: `eas billing:subscribe starter --account barresoft` — O
+3. Ver logs detallados en: https://expo.dev/accounts/barresoft/projects/streamlab/builds
 
 ---
 
@@ -249,7 +295,21 @@ eas submit --platform android
 2. **Reanimated worklets:** Todo en UI thread (60fps), JS thread solo config
 3. **Batch DB writes:** Comentarios/regalos se guardan en lote al finalizar
 4. **Spanish-first:** UI y comentarios en español por defecto
-5. **Brand-safe:** Sin logos de plataformas reales, colores propios (teal)
+5. **Brand-safe:** Sin logos de plataformas reales, colores propios (teal #0D9488)
+6. **TypeScript strict:** Zero errors en `npx tsc --noEmit`
+
+---
+
+## Brand Check (Sweep)
+
+```bash
+node sweep.js streamlab --config ../brand.json
+```
+- **App name:** instapop (consistente en app.json, package.json, UI)
+- **Package:** com.instapop.app
+- **Brand color:** Teal #0D9488 (no platform colors in app chrome)
+- **Platform colors/names:** Solo en seeds y live screens (expected para simulación auténtica)
+- **Sweep result:** 0 violations en código de la app (solo platform seeds esperados)
 
 ---
 

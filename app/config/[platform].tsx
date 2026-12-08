@@ -21,6 +21,19 @@ const AI_PERSONALITIES = [
   { value: 'supportive', label: 'Apoyo', description: 'Comentarios positivos y cálidos' },
 ];
 
+const PLATFORM_GIFT_DESCRIPTIONS: Record<string, string> = {
+  ig: 'Corazones ❤️, fuegos 🔥, estrellas ⭐, coronas 👑, diamantes 💎',
+  tt: 'Rosas 🌹, TikTok 🎵, leones 🦁',
+  yt: 'Super Chat 💬, Super Sticker 🎉, Membresía ⭐',
+  fb: 'Me gusta 👍, me encanta ❤️, estrellas ⭐',
+  x: 'Corazones ❤️, cohetes 🚀, diamantes 💎',
+  rumble: 'Rumble 💥, relámpagos ⚡, coronas 👑',
+};
+
+function getGiftDescription(platform: string): string {
+  return PLATFORM_GIFT_DESCRIPTIONS[platform] || PLATFORM_GIFT_DESCRIPTIONS.ig;
+}
+
 export default function ConfigScreen() {
   const router = useRouter();
   const { platform } = useLocalSearchParams<{ platform: string }>();
@@ -167,7 +180,7 @@ export default function ConfigScreen() {
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
             <Text style={styles.backText}>←</Text>
           </TouchableOpacity>
-          <Text style={styles.screenTitle}>Configurar Instagram</Text>
+          <Text style={styles.screenTitle}>Configurar {platform.toUpperCase()}</Text>
         </View>
 
         <View style={styles.section}>
@@ -227,7 +240,7 @@ export default function ConfigScreen() {
             label="Regalos animados"
             value={giftsEnabled}
             onChange={setGiftsEnabled}
-            description="Corazones, fuegos, estrellas, coronas, diamantes"
+            description={getGiftDescription(platform)}
           />
         </View>
 
@@ -428,8 +441,8 @@ const styles = StyleSheet.create({
     borderColor: '#DBDBDB',
   },
   profileOptionSelected: {
-    borderColor: '#E1306C',
-    backgroundColor: '#FDF0F4',
+    borderColor: '#0D9488',
+    backgroundColor: '#F0FDFA',
   },
   profileOptionLabel: {
     fontSize: 15,
@@ -437,14 +450,14 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   profileOptionLabelSelected: {
-    color: '#E1306C',
+    color: '#0D9488',
   },
   profileOptionDesc: {
     fontSize: 13,
     color: '#8E8E8E',
   },
   profileOptionDescSelected: {
-    color: '#E1306C',
+    color: '#0D9488',
   },
   personalityOptions: {
     marginTop: 8,
@@ -461,8 +474,8 @@ const styles = StyleSheet.create({
     borderColor: '#DBDBDB',
   },
   personalityOptionSelected: {
-    borderColor: '#E1306C',
-    backgroundColor: '#FDF0F4',
+    borderColor: '#0D9488',
+    backgroundColor: '#F0FDFA',
   },
   personalityOptionLabel: {
     fontSize: 14,
@@ -470,14 +483,14 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   personalityOptionLabelSelected: {
-    color: '#E1306C',
+    color: '#0D9488',
   },
   personalityOptionDesc: {
     fontSize: 12,
     color: '#8E8E8E',
   },
   personalityOptionDescSelected: {
-    color: '#E1306C',
+    color: '#0D9488',
   },
   actions: {
     flexDirection: 'row',
@@ -489,10 +502,10 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 16,
     borderRadius: 12,
-    backgroundColor: '#E1306C',
+    backgroundColor: '#0D9488',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#E1306C',
+    shadowColor: '#0D9488',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -581,8 +594,8 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   checkboxChecked: {
-    backgroundColor: '#E1306C',
-    borderColor: '#E1306C',
+    backgroundColor: '#0D9488',
+    borderColor: '#0D9488',
   },
   checkboxCheck: {
     fontSize: 14,
@@ -611,7 +624,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     borderRadius: 10,
-    backgroundColor: '#E1306C',
+    backgroundColor: '#0D9488',
     alignItems: 'center',
     justifyContent: 'center',
   },

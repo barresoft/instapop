@@ -1,19 +1,20 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
 
 const Tab = createBottomTabNavigator();
 
 type IoniconsName = 'home' | 'home-outline' | 'bookmark' | 'bookmark-outline' | 'library' | 'library-outline' | 'settings' | 'settings-outline';
 
 const TabBarIcon = ({ focused, name, size = 26 }: { focused: boolean; name: IoniconsName; size?: number }) => (
-  <Ionicons name={name} size={size} color={focused ? '#E1306C' : '#8E8E8E'} />
+  <Ionicons name={name} size={size} color={focused ? '#0D9488' : '#8E8E8E'} />
 );
 
 export default function TabLayout() {
   return (
     <Tab.Navigator
-      screenOptions={({ route }: { route: { name: string } }) => ({
-        tabBarIcon: ({ focused }: { focused: boolean }) => {
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ focused }) => {
           let name: IoniconsName;
           if (route.name === 'index') name = focused ? 'home' : 'home-outline';
           else if (route.name === 'presets') name = focused ? 'bookmark' : 'bookmark-outline';
@@ -22,7 +23,7 @@ export default function TabLayout() {
           else name = 'home-outline';
           return <TabBarIcon focused={focused} name={name} />;
         },
-        tabBarActiveTintColor: '#E1306C',
+        tabBarActiveTintColor: '#0D9488',
         tabBarInactiveTintColor: '#8E8E8E',
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         tabBarStyle: {
@@ -35,10 +36,18 @@ export default function TabLayout() {
         headerShown: false,
       })}
     >
-      <Tab.Screen name="index" options={{ title: 'Inicio' }} />
-      <Tab.Screen name="presets" options={{ title: 'Preajustes' }} />
-      <Tab.Screen name="share" options={{ title: 'Historial' }} />
-      <Tab.Screen name="settings" options={{ title: 'Ajustes' }} />
+      <Tab.Screen name="index" options={{ title: 'Inicio' }}>
+        {() => <React.Fragment />}
+      </Tab.Screen>
+      <Tab.Screen name="presets" options={{ title: 'Preajustes' }}>
+        {() => <React.Fragment />}
+      </Tab.Screen>
+      <Tab.Screen name="share" options={{ title: 'Historial' }}>
+        {() => <React.Fragment />}
+      </Tab.Screen>
+      <Tab.Screen name="settings" options={{ title: 'Ajustes' }}>
+        {() => <React.Fragment />}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 }

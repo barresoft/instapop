@@ -56,7 +56,7 @@ export default function SettingsScreen() {
 
   const handleAbout = () => {
     Alert.alert(
-      'StreamLab',
+      'instapop',
       'Versión 1.0.0\n\nSimulador de directos offline para practicar y hacer bromas.\n\nSin cuentas • Sin internet • Sin anuncios\n\nHecho con ❤️ usando React Native + Expo',
       [{ text: 'OK' }]
     );
@@ -178,14 +178,14 @@ export default function SettingsScreen() {
           <View style={styles.dataButtonLeft}>
             <Text style={styles.dataButtonIcon}>ℹ️</Text>
             <View>
-              <Text style={styles.dataButtonLabel}>Acerca de StreamLab</Text>
+              <Text style={styles.dataButtonLabel}>Acerca de instapop</Text>
               <Text style={styles.dataButtonDesc}>Versión 1.0.0 • Hecho con React Native + Expo</Text>
             </View>
           </View>
           <Text style={styles.dataButtonArrow}>›</Text>
         </TouchableOpacity>
         <View style={styles.legalLinks}>
-          <TouchableOpacity style={styles.legalLink} onPress={() => Alert.alert('Privacidad', 'StreamLab no recopila ningún dato personal. Todo funciona offline en tu dispositivo.')}>
+          <TouchableOpacity style={styles.legalLink} onPress={() => Alert.alert('Privacidad', 'instapop no recopila ningún dato personal. Todo funciona offline en tu dispositivo.')}>
             <Text style={styles.legalLinkText}>Política de privacidad</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.legalLink} onPress={() => Alert.alert('Términos', 'Uso personal y educativo únicamente. No usar para engañar o suplantar.')}>
@@ -196,7 +196,7 @@ export default function SettingsScreen() {
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          StreamLab v1.0.0 — Simulación 100% offline
+          instapop v1.0.0 — Simulación 100% offline
         </Text>
       </View>
     </ScrollView>
@@ -275,8 +275,8 @@ const styles = StyleSheet.create({
     borderColor: '#DBDBDB',
   },
   themeOptionSelected: {
-    backgroundColor: '#E1306C',
-    borderColor: '#E1306C',
+    backgroundColor: '#0D9488',
+    borderColor: '#0D9488',
   },
   themeOptionText: {
     fontSize: 13,
@@ -299,8 +299,8 @@ const styles = StyleSheet.create({
     borderColor: '#DBDBDB',
   },
   languageOptionSelected: {
-    backgroundColor: '#E1306C',
-    borderColor: '#E1306C',
+    backgroundColor: '#0D9488',
+    borderColor: '#0D9488',
   },
   languageOptionText: {
     fontSize: 13,
@@ -371,3 +371,4 @@ const styles = StyleSheet.create({
     color: '#8E8E8E',
   },
 });
+

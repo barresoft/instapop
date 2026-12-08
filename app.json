@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "StreamLab",
-    "slug": "streamlab",
+    "name": "instapop",
+    "slug": "instapop",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
       "supportsTablet": false
     },
     "android": {
-      "package": "com.streamlab.app",
+      "package": "com.instapop.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0D9488",

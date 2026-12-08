@@ -179,11 +179,11 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   emptyButton: {
-    backgroundColor: '#E1306C',
+    backgroundColor: '#0D9488',
     borderRadius: 12,
     paddingHorizontal: 24,
     paddingVertical: 14,
-    shadowColor: '#E1306C',
+    shadowColor: '#0D9488',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -217,6 +217,6 @@ const styles = StyleSheet.create({
   createButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#E1306C',
+    color: '#0D9488',
   },
 });

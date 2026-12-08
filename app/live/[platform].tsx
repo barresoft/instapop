@@ -27,10 +27,27 @@ import * as Haptics from 'expo-haptics';
 import { Audio } from 'expo-av';
 import { useSettingsStore } from '../../src/stores';
 
+// Platform-specific live screens
+import { IGLiveScreen } from '../../src/platforms/ig/IGLiveScreen';
+import { TTLiveScreen } from '../../src/platforms/tt/TTLiveScreen';
+import { YTLiveScreen } from '../../src/platforms/yt/YTLiveScreen';
+import { FBLiveScreen } from '../../src/platforms/fb/FBLiveScreen';
+import { XLiveScreen } from '../../src/platforms/x/XLiveScreen';
+import { RumbleLiveScreen } from '../../src/platforms/rumble/RumbleLiveScreen';
+
 interface LiveRouteParams {
   platform: string;
   configId: string;
 }
+
+const PlatformScreens: Record<string, React.FC<any>> = {
+  ig: IGLiveScreen,
+  tt: TTLiveScreen,
+  yt: YTLiveScreen,
+  fb: FBLiveScreen,
+  x: XLiveScreen,
+  rumble: RumbleLiveScreen,
+};
 
 export default function LiveScreen() {
   const router = useRouter();
@@ -101,6 +118,7 @@ export default function LiveScreen() {
           giftsEnabled: Boolean(config.giftsEnabled),
           aiCommentsEnabled: Boolean(config.aiCommentsEnabled),
           aiPersonality: config.aiPersonality,
+          platform: platform as SimConfig['platform'],
         };
 
         currentViewers.value = config.viewersStart;
@@ -186,6 +204,8 @@ export default function LiveScreen() {
       (viewers: number, elapsed: number) => {
         runOnJS(updateViewers)(viewers);
         runOnJS(updateElapsed)(elapsed);
+        // Check for viewer milestones
+        runOnJS(checkMilestones)(viewers);
       }
     );
 
@@ -226,15 +246,78 @@ export default function LiveScreen() {
     }, 2000);
   }, [hapticsEnabled, vibrationEnabled, soundEnabled]);
 
+  // Sound effects
+  const soundRef = useRef<Audio.Sound | null>(null);
+  const milestoneSoundRef = useRef<Audio.Sound | null>(null);
+
+  useEffect(() => {
+    // Preload sounds
+    async function loadSounds() {
+      try {
+        // Gift sound - using a simple generated tone via base64 WAV
+        // In production, use actual sound files from assets
+        const { sound } = await Audio.Sound.createAsync(
+          { uri: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT' },
+          { shouldPlay: false, volume: 0.5 }
+        );
+        soundRef.current = sound;
+
+        const { sound: milestoneSound } = await Audio.Sound.createAsync(
+          { uri: 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmGgU7k9n1unEiBC13yO/eizEIHWq+8+OWT' },
+          { shouldPlay: false, volume: 0.7 }
+        );
+        milestoneSoundRef.current = milestoneSound;
+      } catch (e) {
+        // Sounds not critical, continue without
+        console.log('Could not load sounds:', e);
+      }
+    }
+    loadSounds();
+
+    return () => {
+      soundRef.current?.unloadAsync();
+      milestoneSoundRef.current?.unloadAsync();
+    };
+  }, []);
+
   const playGiftSound = async () => {
     try {
-      // Use system sound or generate a simple tone
-      // For now, we'll skip actual sound to avoid needing audio files
-      // In production, you'd load a sound file with Audio.Sound
+      if (soundRef.current) {
+        await soundRef.current.replayAsync();
+      }
     } catch (e) {
       // Ignore sound errors
     }
   };
+
+  const playMilestoneSound = async () => {
+    try {
+      if (milestoneSoundRef.current) {
+        await milestoneSoundRef.current.replayAsync();
+      }
+    } catch (e) {
+      // Ignore sound errors
+    }
+  };
+
+  // Track viewer milestones for sound/haptics
+  const lastMilestone = useRef<number>(0);
+
+  const checkMilestones = useCallback((viewers: number) => {
+    const milestones = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000];
+    for (const milestone of milestones) {
+      if (viewers >= milestone && lastMilestone.current < milestone) {
+        lastMilestone.current = milestone;
+        if (hapticsEnabled && vibrationEnabled) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+        }
+        if (soundEnabled) {
+          playMilestoneSound();
+        }
+        break;
+      }
+    }
+  }, [hapticsEnabled, vibrationEnabled, soundEnabled]);
 
   const handlePause = () => {
     if (status === 'running') {
@@ -292,41 +375,33 @@ export default function LiveScreen() {
     []
   );
 
-  // Format elapsed time
-  const formatTime = (ms: number) => {
-    const totalSeconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-  };
-
   // Get current viewer count (from shared value or store)
   const displayViewers = Math.floor(currentViewers.value) || storeViewers;
+
+  // Render platform-specific live screen
+  const PlatformScreen = PlatformScreens[platform] || IGLiveScreen;
 
   return (
     <View style={styles.container}>
       {/* Status Bar Area */}
       <View style={styles.statusBar} />
 
-      {/* Top Bar */}
-      <PlatformTopBar
-        title="@streamlab_practice"
-        viewerCount={displayViewers}
-        isLive={status === 'running' || status === 'paused'}
-        isPaused={status === 'paused'}
+      {/* Platform-specific live screen */}
+      <PlatformScreen
+        config={configRef.current || {
+          viewersStart: 0,
+          growthProfile: 'medium',
+          commentsPerMin: 30,
+          giftsEnabled: true,
+          aiCommentsEnabled: true,
+          aiPersonality: 'mixed',
+          platform: platform as SimConfig['platform'],
+        }}
         onEnd={handleEnd}
         onPause={status === 'running' ? handlePause : handleResume}
+        isPaused={status === 'paused'}
+        status={status}
       />
-
-      {/* Live Viewer Counter - Floating */}
-      <View style={styles.floatingCounter}>
-        <LiveViewerCounter viewers={displayViewers} />
-      </View>
-
-      {/* Comment Feed */}
-      <View style={styles.commentFeedContainer}>
-        <CommentFeed comments={comments} />
-      </View>
 
       {/* Gift Animation Overlay */}
       {currentGift && (
@@ -335,9 +410,6 @@ export default function LiveScreen() {
           onComplete={() => {}}
         />
       )}
-
-      {/* Fake Chat Input */}
-      <FakeChatInput />
 
       {/* Bottom Controls (when paused/ended) */}
       {(status === 'paused' || status === 'ended') && (
@@ -367,20 +439,6 @@ const styles = StyleSheet.create({
     height: Platform.OS === 'android' ? 24 : 0,
     backgroundColor: '#FFFFFF',
   },
-  floatingCounter: {
-    position: 'absolute',
-    top: Platform.OS === 'android' ? 80 : 70,
-    left: 16,
-    right: 16,
-    zIndex: 50,
-    alignItems: 'center',
-    pointerEvents: 'none',
-  },
-  commentFeedContainer: {
-    flex: 1,
-    marginTop: 56, // Top bar height
-    paddingBottom: 120, // Space for chat input
-  },
   bottomControls: {
     position: 'absolute',
     bottom: 0,
@@ -393,11 +451,11 @@ const styles = StyleSheet.create({
     borderTopColor: '#DBDBDB',
   },
   resumeButton: {
-    backgroundColor: '#E1306C',
+    backgroundColor: '#0D9488',
     borderRadius: 12,
     paddingVertical: 16,
     alignItems: 'center',
-    shadowColor: '#E1306C',
+    shadowColor: '#0D9488',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,

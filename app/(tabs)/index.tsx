@@ -14,6 +14,36 @@ const PLATFORMS = [
     displayName: 'Instagram',
     gradient: ['#F58529', '#DD2A7B', '#8134AF', '#515BD4'],
   },
+  {
+    id: 'tt',
+    name: 'tiktok',
+    displayName: 'TikTok',
+    gradient: ['#00F2EA', '#FF0050'],
+  },
+  {
+    id: 'yt',
+    name: 'youtube',
+    displayName: 'YouTube',
+    gradient: ['#FF0000', '#CC0000'],
+  },
+  {
+    id: 'fb',
+    name: 'facebook',
+    displayName: 'Facebook',
+    gradient: ['#0D6EFD', '#42B72A'],
+  },
+  {
+    id: 'x',
+    name: 'x',
+    displayName: 'X',
+    gradient: ['#FFFFFF', '#1D9BF0', '#000000'],
+  },
+  {
+    id: 'rumble',
+    name: 'rumble',
+    displayName: 'Rumble',
+    gradient: ['#FF6B35', '#004E89'],
+  },
 ];
 
 export default function HomeScreen() {
@@ -41,8 +71,8 @@ export default function HomeScreen() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#E1306C" />
-        <Text style={styles.loadingText}>Iniciando StreamLab...</Text>
+        <ActivityIndicator size="large" color="#0D9488" />
+        <Text style={styles.loadingText}>Iniciando instapop...</Text>
       </View>
     );
   }
@@ -54,7 +84,7 @@ export default function HomeScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.header}>
-        <Text style={styles.title}>StreamLab</Text>
+        <Text style={styles.title}>instapop</Text>
         <Text style={styles.subtitle}>Elige tu escenario</Text>
       </View>
 
@@ -134,3 +164,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 });
+
