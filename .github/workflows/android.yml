@@ -36,11 +36,10 @@ jobs:
           cache: 'gradle'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v1
         with:
           api-level: 34
           ndk-version: r26d
-          cmdline-tools-version: latest
           emulator: false
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
