@@ -36,12 +36,33 @@ jobs:
           cache: 'gradle'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          ndk-version: r26d
-          cmdline-tools-version: latest
-          emulator: false
+        run: |
+          # Use the pre-installed Android SDK on GitHub Actions ubuntu-latest
+          # The runner already has Android SDK installed at $ANDROID_HOME
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+
+          # Verify what's installed
+          echo "=== Android SDK Contents ==="
+          ls -la $ANDROID_HOME
+          echo "=== Platforms ==="
+          ls -la $ANDROID_HOME/platforms/ 2>/dev/null || echo "No platforms dir"
+          echo "=== Build Tools ==="
+          ls -la $ANDROID_HOME/build-tools/ 2>/dev/null || echo "No build-tools dir"
+          echo "=== NDK ==="
+          ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No ndk dir"
+          echo "=== CMake ==="
+          ls -la $ANDROID_HOME/cmake/ 2>/dev/null || echo "No cmake dir"
+          echo "=== Command Line Tools ==="
+          ls -la $ANDROID_HOME/cmdline-tools/ 2>/dev/null || echo "No cmdline-tools dir"
+
+          # Accept licenses if needed
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || true
+
+          # Install only missing components
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1" 2>&1 | tail -20
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
