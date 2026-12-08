@@ -36,12 +36,46 @@ jobs:
           cache: 'gradle'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          ndk-version: r26d
-          cmdline-tools-version: latest
-          emulator: false
+        run: |
+          # Use pre-installed Android SDK from GitHub Actions runner
+          # The ubuntu-latest runner comes with Android SDK pre-installed
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+
+          # Verify what's already installed
+          echo "=== Checking Android SDK ==="
+          ls -la $ANDROID_HOME
+
+          # Check available platforms
+          echo "=== Available Platforms ==="
+          ls -la $ANDROID_HOME/platforms/ 2>/dev/null || echo "No platforms"
+
+          # Check build tools
+          echo "=== Build Tools ==="
+          ls -la $ANDROID_HOME/build-tools/ 2>/dev/null || echo "No build-tools"
+
+          # Check NDK
+          echo "=== NDK ==="
+          ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No ndk"
+
+          # Accept licenses
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || true
+
+          # Only install if missing
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ]; then
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" || true
+          fi
+          if [ ! -d "$ANDROID_HOME/build-tools/34.0.0" ]; then
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" || true
+          fi
+          if [ ! -d "$ANDROID_HOME/ndk/26.1.10909125" ]; then
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;26.1.10909125" || true
+          fi
+          if [ ! -d "$ANDROID_HOME/cmake/3.22.1" ]; then
+            $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "cmake;3.22.1" || true
+          fi
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
 
       - name: Grant execute permission for gradlew
         run: |
