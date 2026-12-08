@@ -42,8 +42,6 @@ jobs:
           ndk-version: r26d
           cmdline-tools-version: latest
           emulator: false
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
 
       - name: Grant execute permission for gradlew
         run: |
