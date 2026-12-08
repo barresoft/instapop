@@ -36,48 +36,13 @@ jobs:
           cache: 'gradle'
 
       - name: Setup Android SDK
-        run: |
-          # Use pre-installed Android SDK from GitHub Actions runner
-          # The ubuntu-latest runner comes with Android SDK pre-installed at $ANDROID_HOME
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-
-          # Verify what's already installed
-          echo "=== Checking Android SDK ==="
-          ls -la $ANDROID_HOME
-
-          # Check available platforms
-          echo "=== Available Platforms ==="
-          ls -la $ANDROID_HOME/platforms/ 2>/dev/null || echo "No platforms"
-
-          # Check build tools
-          echo "=== Build Tools ==="
-          ls -la $ANDROID_HOME/build-tools/ 2>/dev/null || echo "No build-tools"
-
-          # Check NDK
-          echo "=== NDK ==="
-          ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No ndk"
-
-          # Check cmdline-tools
-          echo "=== Command Line Tools ==="
-          ls -la $ANDROID_HOME/cmdline-tools/ 2>/dev/null || echo "No cmdline-tools"
-
-          # Accept licenses
-          echo "Accepting licenses..."
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>&1 || true
-
-          # Install required components with verbose output
-          echo "Installing required components..."
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1" 2>&1
-
-          # Verify installation
-          echo "=== Verification ==="
-          ls -la $ANDROID_HOME/platforms/ 2>/dev/null || echo "No platforms"
-          ls -la $ANDROID_HOME/build-tools/ 2>/dev/null || echo "No build-tools"
-          ls -la $ANDROID_HOME/ndk/ 2>/dev/null || echo "No ndk"
-          ls -la $ANDROID_HOME/cmake/ 2>/dev/null || echo "No cmake"
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          ndk-version: r26d
+          cmdline-tools-version: latest
+          emulator: false
         env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
           JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
 
       - name: Grant execute permission for gradlew
