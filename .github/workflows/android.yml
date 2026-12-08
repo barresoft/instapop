@@ -65,7 +65,13 @@ jobs:
           ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
 
       - name: Grant execute permission for gradlew
-        run: chmod +x android/gradlew
+        run: |
+          if [ -f android/gradlew ]; then
+            chmod +x android/gradlew
+          else
+            echo "gradlew not found, checking if it exists elsewhere..."
+            find . -name "gradlew" -type f 2>/dev/null
+          fi
 
       - name: Build Debug APK
         run: ./gradlew assembleDebug -x lint -x test
